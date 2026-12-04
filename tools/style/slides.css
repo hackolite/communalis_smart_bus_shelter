@@ -1,0 +1,45 @@
+@page { size: 338.67mm 190.5mm; margin: 0; }
+body.slides { font-size: 17pt; line-height: 1.35; }
+.slide { width: 338.67mm; height: 190.5mm; padding: 13mm 18mm 12mm; position: relative; overflow: hidden;
+       break-after: page; background: #fff; display: flex; flex-direction: column; }
+.slide::after { content: "Penser l'Espace, Déployer le Réel · Atelier 2 h"; position: absolute; left: 18mm; bottom: 5mm;
+       font-size: 8.5pt; color: var(--sky); letter-spacing: .06em; }
+.slide::before { content: ""; position: absolute; left: 0; top: 0; width: 7mm; height: 100%;
+       background: linear-gradient(var(--navy), var(--node)); }
+.slide h1 { font-size: 30pt; margin: 0 0 .25em; }
+.slide h2 { font-size: 25pt; margin: 0 0 .35em; padding-bottom: .15em; border-bottom: 3px solid var(--amber); display: inline-block; }
+.slide h3 { font-size: 17pt; margin: .2em 0 .25em; color: var(--node); }
+.slide p { margin: .3em 0; }
+.slide ul, .slide ol { margin: .2em 0; padding-left: 1.1em; }
+.slide li { margin: .18em 0; }
+.slide table { font-size: 14.5pt; }
+.slide td, .slide th { padding: .45em .6em; }
+.slide figure.mermaid { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; margin: .2em 0; }
+.slide figure.mermaid svg { max-height: 118mm; width: auto; }
+.slide img { max-height: 112mm; width: 100%; object-fit: contain; display: block; margin: 0 auto; }
+.slide .small { font-size: 12.5pt; }
+.slide .tiny { font-size: 10.5pt; }
+.slide .big { font-size: 24pt; font-weight: bold; color: var(--navy); }
+.slide .case { margin-top: auto; background: #fdf3e2; border-left: 6px solid var(--amber);
+       padding: .35em .8em; border-radius: 0 8px 8px 0; font-size: 13.5pt; }
+.slide .case strong { color: var(--hot); }
+.slide div.code pre { font-size: 11pt; }
+/* Diapos sombres (couverture, sections, citations) */
+.slide.dark { background: var(--navy); color: #fff; }
+.slide.dark::before { background: var(--amber); width: 4mm; }
+.slide.dark h1, .slide.dark h2, .slide.dark h3 { color: #fff; }
+.slide.dark strong { color: var(--amber); }
+.slide.dark { background-image: radial-gradient(circle, rgba(143,179,204,.16) 1.2px, transparent 1.6px);
+       background-size: 9mm 9mm; }
+.slide.cover h1 { font-size: 40pt; margin-top: 8mm; border: 0; }
+.slide.cover h2 { border: 0; color: var(--sky); font-weight: normal; font-size: 20pt; }
+.slide.cover .kicker, .slide .kicker { color: var(--amber); letter-spacing: .18em; text-transform: uppercase; font-size: 12pt; font-weight: bold; }
+.slide.section h1 { font-size: 44pt; margin-top: auto; }
+.slide.section p { font-size: 18pt; color: var(--sky); margin-bottom: auto; }
+.slide.section .num { font-size: 80pt; font-weight: bold; color: var(--amber); line-height: 1; }
+.slide.center { justify-content: center; text-align: center; }
+.slide .grid2, .slide .grid3 { flex: 1; min-height: 0; align-items: center; }
+.slide .grid2.top, .slide .grid3.top { align-items: start; }
+.slide .callout { font-size: 14pt; }
+.slide.dark .callout { background: var(--node); border-color: var(--grid); }
+.slide .chain > div { font-size: 12.5pt; padding: .5em .4em; }

@@ -1,0 +1,52 @@
+/* Charte commune : « Penser l'Espace, Déployer le Réel » */
+:root {
+  --navy: #0f2a3d; --node: #163a52; --grid: #2f5a78; --blue: #2f6f9f;
+  --sky: #8fb3cc; --mist: #b9c9d4; --amber: #e8a33d; --leaf: #6fbf8e;
+  --paper: #f6f8fa; --ink: #1d2b36; --hot: #e8590c; --cold: #2f6f9f;
+}
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: "Liberation Sans", Helvetica, Arial, sans-serif; color: var(--ink); margin: 0; }
+h1, h2, h3, h4 { color: var(--navy); line-height: 1.2; }
+a { color: var(--blue); text-decoration: none; }
+strong { color: var(--navy); }
+code { font-family: "Liberation Mono", monospace; font-size: .88em; background: #eef3f7;
+       padding: .05em .3em; border-radius: 3px; color: var(--node); }
+pre.code, div.code pre { font-family: "Liberation Mono", monospace; background: #f3f6f9;
+       border-left: 4px solid var(--blue); padding: .6em .8em; border-radius: 4px;
+       white-space: pre-wrap; word-break: break-word; margin: 0; }
+div.code { margin: .6em 0; }
+pre.code code, div.code code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: .7em 0; }
+th { background: var(--navy); color: #fff; text-align: left; font-weight: bold; }
+th, td { padding: .38em .55em; vertical-align: top; border-bottom: 1px solid #d8e1e8; }
+tr:nth-child(even) td { background: #f4f7fa; }
+blockquote { margin: .8em 0; padding: .6em 1em; border-left: 5px solid var(--amber);
+       background: #fdf6ea; border-radius: 0 6px 6px 0; }
+blockquote p { margin: .2em 0; }
+figure { margin: .8em 0; text-align: center; break-inside: avoid; }
+figure.mermaid svg { max-width: 100%; height: auto; }
+img { max-width: 100%; }
+figcaption, .caption { font-size: .82em; color: var(--grid); font-style: italic; margin-top: .3em; }
+.tag { display: inline-block; padding: .08em .55em; border-radius: 99px; font-size: .78em;
+       font-weight: bold; color: #fff; background: var(--blue); }
+.tag.hot { background: var(--hot); } .tag.cold { background: var(--cold); }
+.tag.amber { background: var(--amber); color: var(--navy); } .tag.leaf { background: var(--leaf); color: var(--navy); }
+.callout { border-radius: 10px; padding: .7em 1em; margin: .8em 0; background: #eef3f7;
+       border: 1px solid var(--mist); break-inside: avoid; }
+.callout.amber { background: #fdf3e2; border-color: var(--amber); }
+.callout.leaf { background: #eaf6ef; border-color: var(--leaf); }
+.callout.navy { background: var(--navy); color: #fff; border-color: var(--navy); }
+.callout.navy strong, .callout.navy h3, .callout.navy h4 { color: var(--amber); }
+.callout > :first-child { margin-top: 0; } .callout > :last-child { margin-bottom: 0; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: .9em; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .8em; }
+.grid2 > *, .grid3 > * { min-width: 0; }
+.listing { margin: .8em 0; }
+.listing-title { background: var(--navy); color: var(--amber); font-family: "Liberation Mono", monospace;
+       font-size: .85em; padding: .3em .8em; border-radius: 6px 6px 0 0; }
+.listing pre.code { border-radius: 0 0 6px 6px; font-size: 7.6pt; line-height: 1.32; }
+.chain { display: flex; gap: .3em; align-items: stretch; margin: .8em 0; }
+.chain > div { flex: 1; background: var(--node); color: #fff; border-radius: 8px; padding: .45em .5em;
+       text-align: center; font-size: .86em; position: relative; }
+.chain > div b { display: block; color: var(--amber); font-size: 1.02em; margin-bottom: .2em; }

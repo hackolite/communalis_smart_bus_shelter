@@ -1,0 +1,27 @@
+{
+  "theme": "base",
+  "themeVariables": {
+    "fontFamily": "Helvetica, Arial, 'Liberation Sans', sans-serif",
+    "fontSize": "15px",
+    "primaryColor": "#e7eef4",
+    "primaryBorderColor": "#2f6f9f",
+    "primaryTextColor": "#0f2a3d",
+    "lineColor": "#2f5a78",
+    "secondaryColor": "#fdf1dd",
+    "tertiaryColor": "#eef7f1",
+    "noteBkgColor": "#fdf1dd",
+    "noteBorderColor": "#e8a33d",
+    "actorBkg": "#163a52",
+    "actorTextColor": "#ffffff",
+    "actorBorder": "#0f2a3d",
+    "signalColor": "#2f5a78",
+    "signalTextColor": "#0f2a3d",
+    "taskBkgColor": "#2f6f9f",
+    "taskBorderColor": "#163a52",
+    "activeTaskBkgColor": "#e8a33d",
+    "sectionBkgColor": "#eef3f7",
+    "altSectionBkgColor": "#ffffff",
+    "gridColor": "#b9c9d4"
+  },
+  "flowchart": {"htmlLabels": true, "curve": "basis"}
+}

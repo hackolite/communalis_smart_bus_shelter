@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bus - Suivi GPS</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 420px; margin: 2rem auto; padding: 0 1rem; }
+    input, button { width: 100%; padding: .8rem; margin: .4rem 0; font-size: 1rem; }
+    #etat { padding: .8rem; background: #eef; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <h2>Suivi du bus</h2>
+  <input id="bus" placeholder="Identifiant du bus (ex. BUS-12)">
+  <input id="ligne" placeholder="Ligne (ex. L1)">
+  <input id="cle" placeholder="Clé API" type="password">
+  <button id="go">Démarrer</button>
+  <div id="etat">En attente</div>
+<script>
+  const API = location.origin + '/api/v1/bus/position';
+  let watchId = null, dernierEnvoi = 0;
+
+  document.getElementById('go').onclick = () => {
+    if (watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; setEtat('Arrêté'); return; }
+    const bus = document.getElementById('bus').value.trim();
+    const ligne = document.getElementById('ligne').value.trim();
+    const cle = document.getElementById('cle').value;
+    if (!bus) { setEtat('Identifiant requis'); return; }
+
+    watchId = navigator.geolocation.watchPosition(async (p) => {
+      if (Date.now() - dernierEnvoi < 5000) return;          // 1 point toutes les 5 s
+      dernierEnvoi = Date.now();
+      const body = {
+        bus_id: bus, ligne: ligne || null,
+        latitude: p.coords.latitude, longitude: p.coords.longitude,
+        vitesse_kmh: p.coords.speed != null ? p.coords.speed * 3.6 : null,
+        cap_deg: p.coords.heading, precision_m: p.coords.accuracy,
+        horodatage: new Date(p.timestamp).toISOString()
+      };
+      try {
+        const r = await fetch(API, { method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-API-Key': cle },
+          body: JSON.stringify(body) });
+        setEtat(r.ok ? 'Envoyé ' + new Date().toLocaleTimeString() : 'Erreur ' + r.status);
+      } catch (e) { setEtat('Réseau indisponible, nouvel essai'); }
+    }, (err) => setEtat('GPS : ' + err.message),
+    { enableHighAccuracy: true, maximumAge: 2000, timeout: 10000 });
+    setEtat('Suivi actif');
+  };
+  function setEtat(t) { document.getElementById('etat').textContent = t; }
+</script>
+</body>
+</html>

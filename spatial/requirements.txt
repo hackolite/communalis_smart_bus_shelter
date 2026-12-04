@@ -1,0 +1,5 @@
+numpy>=1.26
+folium>=0.16
+matplotlib>=3.8
+pillow>=10
+branca>=0.7
