@@ -214,6 +214,8 @@ flowchart LR
 
 ## 2.2 Cas 1 : l'Abri Bus Intelligent (terrain, microclimat, prévention)
 
+<figure class="photo"><img src="../atelier/assets/abri_bus_intelligent.jpg" alt="L'abri bus intelligent à développer"><figcaption>Le mobilier urbain à développer (visuel d'intention, image générée, pas un abri existant). Toit solaire : <em>Énergie</em> · afficheur bus, air, température : <em>Action</em> · boîtiers à persiennes : <em>Capteur</em> · mur végétal : actionneur physique, à comparer à un abri témoin · borne : l'Assistant citoyen.</figcaption></figure>
+
 ### Mobilier hybride
 
 - **Capteurs à 1,5-2 m**, sous un auvent ventilé mais à l'abri du soleil direct et de la pluie : abri de type Stevenson ou boîtier à persiennes, avec l'entrée d'air du SDS011 protégée des éclaboussures.

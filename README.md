@@ -2,6 +2,10 @@
 
 **Le patron d'un projet terrain en 1 mois** : Spatial Intelligence, IoT frugal et Edge AI au service des usagers des transports de Lomé.
 
+![L'abri bus intelligent à développer : toit solaire, afficheur bus / air / température, capteurs sous persiennes, mur végétal, borne de l'assistant](atelier/assets/abri_bus_intelligent.jpg)
+
+*Le mobilier urbain à développer (visuel d'intention, image générée) : toit solaire (énergie), afficheur « prochain bus · qualité de l'air · température sous l'abri » (action), capteurs sous persiennes, mur végétal dont l'effet se mesure contre un abri témoin, borne de l'assistant citoyen.*
+
 Ce dépôt sert à deux choses :
 
 1. **Un système complet qui marche**, de bout en bout :
@@ -37,7 +41,7 @@ Chaque trame simulée est étiquetée `source = 'capteur_virtuel'`. Le simulateu
 
 | Document | Pour qui | PDF | Source |
 |---|---|---|---|
-| Présentation de l'atelier (37 slides) | l'animateur, projetée | [Presentation_Atelier_2h.pdf](atelier/presentation/Presentation_Atelier_2h.pdf) | [.md](atelier/presentation/Presentation_Atelier_2h.md) |
+| Présentation de l'atelier (38 slides) | l'animateur, projetée | [Presentation_Atelier_2h.pdf](atelier/presentation/Presentation_Atelier_2h.pdf) | [.md](atelier/presentation/Presentation_Atelier_2h.md) |
 | Guide étudiant : les 13 livrables (pourquoi, quoi, comment, quand, où) | les étudiants | [Guide_Etudiant_Livrables.pdf](atelier/etudiants/Guide_Etudiant_Livrables.pdf) | [.md](atelier/etudiants/Guide_Etudiant_Livrables.md) |
 | Guide animateur : déroulé minute par minute, plans B | l'animateur | [Guide_Animateur.pdf](atelier/Guide_Animateur.pdf) | [.md](atelier/Guide_Animateur.md) |
 | Dossier technique : théorie, plans, base, code complet | tout le monde | [Dossier_Technique_Abri_Bus.pdf](docs/Dossier_Technique_Abri_Bus.pdf) | [.md](docs/Dossier_Technique.md) |
@@ -93,7 +97,7 @@ Le mois se déroule en quatre semaines, chacune fermée par un jalon :
 │   ├── presentation/                  # slides (md + pdf)
 │   ├── etudiants/                     # guide des livrables (md + pdf)
 │   ├── Guide_Animateur.md / .pdf
-│   └── assets/                        # schémas SVG (dont figures du livre dans assets/livre/)
+│   └── assets/                        # schémas SVG, figures du livre (assets/livre/), visuel de l'abri (abri_bus_intelligent.jpg)
 ├── docs/
 │   ├── Dossier_Technique.md / Dossier_Technique_Abri_Bus.pdf
 │   └── source/                        # PDF d'origine
