@@ -19,14 +19,15 @@ CREATE TABLE IF NOT EXISTS abris_bus (
 );
 
 -- ---------------------------------------------------------------
--- 2. Mesures : capteurs locaux ET Open-Meteo dans la meme table
+-- 2. Mesures : capteurs locaux, capteurs virtuels ET Open-Meteo dans la meme table
 --    abri_id NULL autorise uniquement pour source = 'open-meteo'
+--    'capteur_virtuel' = trame envoyee par simulateur/simulateur.py (atelier sans materiel)
 -- ---------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS mesures_environnement (
   id                INTEGER PRIMARY KEY AUTOINCREMENT,
   abri_id           TEXT REFERENCES abris_bus(id) ON DELETE CASCADE,
   horodatage        TEXT NOT NULL,                  -- ISO 8601 UTC
-  source            TEXT NOT NULL CHECK (source IN ('capteur_local','open-meteo')),
+  source            TEXT NOT NULL CHECK (source IN ('capteur_local','capteur_virtuel','open-meteo')),
   pm25              REAL,                           -- ug/m3
   pm10              REAL,
   temperature_c     REAL,
@@ -119,9 +120,9 @@ CREATE VIEW IF NOT EXISTS v_derniere_mesure AS
 SELECT m.*
 FROM mesures_environnement m
 JOIN (SELECT abri_id, MAX(horodatage) AS mx
-      FROM mesures_environnement WHERE source = 'capteur_local' GROUP BY abri_id) l
+      FROM mesures_environnement WHERE source IN ('capteur_local','capteur_virtuel') GROUP BY abri_id) l
   ON m.abri_id = l.abri_id AND m.horodatage = l.mx
-WHERE m.source = 'capteur_local';
+WHERE m.source IN ('capteur_local','capteur_virtuel');
 
 -- Effet ilot de fraicheur : ecart horaire vegetalise - temoin
 CREATE VIEW IF NOT EXISTS v_effet_vegetal AS
@@ -129,7 +130,7 @@ WITH h AS (
   SELECT a.statut, substr(m.horodatage, 1, 13) AS heure,
          AVG(m.temperature_c) AS t, AVG(m.pm25) AS pm25
   FROM mesures_environnement m JOIN abris_bus a ON a.id = m.abri_id
-  WHERE m.source = 'capteur_local'
+  WHERE m.source IN ('capteur_local','capteur_virtuel')
   GROUP BY a.statut, substr(m.horodatage, 1, 13)
 )
 SELECT v.heure,

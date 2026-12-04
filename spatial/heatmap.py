@@ -77,10 +77,11 @@ def load_from_db(path: str) -> dict:
     con.row_factory = sqlite3.Row
     rows = con.execute("""
         SELECT a.id, a.nom, a.latitude, a.longitude, a.statut,
-               AVG(m.temperature_c) AS t, AVG(m.pm25) AS pm
+               AVG(m.temperature_c) AS t, AVG(m.pm25) AS pm,
+               SUM(m.source = 'capteur_virtuel') AS n_virtuel
         FROM abris_bus a
         JOIN mesures_environnement m
-          ON m.abri_id = a.id AND m.source = 'capteur_local'
+          ON m.abri_id = a.id AND m.source IN ('capteur_local', 'capteur_virtuel')
          AND m.horodatage >= strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-1 day')
         GROUP BY a.id
         HAVING t IS NOT NULL AND pm IS NOT NULL""").fetchall()
@@ -94,7 +95,11 @@ def load_from_db(path: str) -> dict:
         "veg": np.array([r["statut"] == "vegetalise" for r in rows]),
         "temp": np.array([r["t"] for r in rows]),
         "pm25": np.array([r["pm"] for r in rows]),
-        "source": "MESURES REELLES (moyenne 24 h)",
+        "source": (
+            "CAPTEURS VIRTUELS : Open-Meteo + simulateur (moyenne 24 h)"
+            if any(r["n_virtuel"] for r in rows)
+            else "MESURES REELLES (moyenne 24 h)"
+        ),
     }
 
 

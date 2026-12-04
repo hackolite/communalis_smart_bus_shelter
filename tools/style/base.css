@@ -50,3 +50,17 @@ figcaption, .caption { font-size: .82em; color: var(--grid); font-style: italic;
 .chain > div { flex: 1; background: var(--node); color: #fff; border-radius: 8px; padding: .45em .5em;
        text-align: center; font-size: .86em; position: relative; }
 .chain > div b { display: block; color: var(--amber); font-size: 1.02em; margin-bottom: .2em; }
+/* Atelier sans matériel : ce qu'on n'a pas est grisé (la logique reste visible), ce qui le remplace est en clair */
+.off { color: #8a98a3; text-decoration: line-through; text-decoration-color: #aab5bd; }
+.off strong, .off b, .off code { color: #8a98a3; background: none; }
+.sim { display: inline-block; padding: .04em .5em; border-radius: 99px; font-size: .74em; font-weight: bold;
+       letter-spacing: .05em; color: #fff; background: #0c8599; vertical-align: .08em; text-decoration: none; }
+.absent { display: inline-block; padding: .04em .5em; border-radius: 99px; font-size: .74em; font-weight: bold;
+       letter-spacing: .05em; color: #6c7a86; background: #eceff1; border: 1px dashed #9aa7b1; vertical-align: .08em; }
+.grise { opacity: .45; filter: grayscale(1); }
+.callout.off-block, .card.off-block { background: #f3f5f6; border: 1.5px dashed #a9b4bc; color: #7d8a94; }
+.card.off-block > .card-head { background: #9aa7b1; }
+.card.off-block td:first-child { background: #eceff1; color: #7d8a94; }
+.card.off-block strong, .callout.off-block strong { color: #7d8a94; }
+.callout.teal { background: #e3f6f8; border-color: #0c8599; }
+.callout.teal strong { color: #0b6a79; }

@@ -13,7 +13,7 @@ import statistics
 from contextlib import asynccontextmanager, contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Optional
+from typing import Literal, Optional
 
 import httpx
 from anthropic import AsyncAnthropic
@@ -322,6 +322,10 @@ class Telemetry(BaseModel):
     led: Optional[str] = None
     rssi: Optional[int] = None
     snr: Optional[float] = None
+    # Atelier sans materiel : le simulateur s'annonce 'capteur_virtuel' (honnetete des donnees)
+    source: Literal["capteur_local", "capteur_virtuel"] = "capteur_local"
+    # Heure de la mesure (trame tamponnee puis renvoyee) ; sinon heure de reception
+    horodatage: Optional[str] = None
 
 
 class BusPosition(BaseModel):
@@ -370,9 +374,23 @@ async def driver_page():
     return FileResponse(Path(__file__).parent / "driver.html")
 
 
+@app.get("/ecran")
+async def ecran_page():
+    """Ecran de l'abri (LED virtuelle) : /ecran?abri=ABRI-01"""
+    return FileResponse(Path(__file__).parent / "ecran.html")
+
+
+@app.get("/api/v1/abris")
+async def liste_abris():
+    with db() as c:
+        rows = c.execute("SELECT * FROM abris_bus WHERE actif = 1 ORDER BY id").fetchall()
+    return [dict(r) for r in rows]
+
+
 @app.post("/api/v1/telemetry", dependencies=[Depends(check_key)])
 async def telemetry(t: Telemetry):
-    """Recoit la trame de la passerelle LoRa et repond avec le message descendant."""
+    """Recoit la trame de la passerelle LoRa (ou du simulateur) et repond avec le message descendant."""
+    ts = iso(parse_iso(t.horodatage)) if t.horodatage else iso(now_utc())
     with db() as c:
         if not c.execute("SELECT 1 FROM abris_bus WHERE id = ?", (t.id,)).fetchone():
             raise HTTPException(status_code=404, detail="Abri inconnu : " + t.id)
@@ -380,10 +398,11 @@ async def telemetry(t: Telemetry):
             """INSERT INTO mesures_environnement
                (abri_id, horodatage, source, pm25, pm10, temperature_c, humidite_pct,
                 pression_hpa, temp_ressentie_c, rssi, snr, seq)
-               VALUES (?, ?, 'capteur_local', ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
             (
                 t.id,
-                iso(now_utc()),
+                ts,
+                t.source,
                 t.pm25 if t.pm_ok else None,
                 t.pm10 if t.pm_ok else None,
                 t.t,
@@ -561,6 +580,7 @@ async def attente(abri_id: str):
             "niveau": niveau,
             "message": msg,
             "horodatage": m["horodatage"],
+            "source": m["source"],
             "temperature_c": m["temperature_c"],
             "temp_ressentie_c": m["temp_ressentie_c"],
         }
@@ -607,7 +627,7 @@ def air_context(c: sqlite3.Connection, abri) -> Optional[dict]:
             and m["pm25"] is not None
             and (now_utc() - parse_iso(m["horodatage"])).total_seconds() < 1800
         ):
-            return {"pm25": m["pm25"], "source": "capteur_local " + abri["nom"]}
+            return {"pm25": m["pm25"], "source": m["source"] + " " + abri["nom"]}
     mod = (STATE["meteo"] or {}).get("pm25_modele")
     return {"pm25": mod, "source": "open-meteo (modele)"} if mod is not None else None
 

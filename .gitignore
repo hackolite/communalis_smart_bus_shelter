@@ -11,3 +11,4 @@ heatmap_*.csv
 node_modules/
 tools/.cache/
 data/events_demo.json
+simulateur/tampon.jsonl

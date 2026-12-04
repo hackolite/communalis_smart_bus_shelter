@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Scénario de démonstration en direct (section 4.3.4 du dossier technique).
 # Usage : lancer le serveur dans un terminal, puis exécuter les étapes une à une.
+# Sans matériel : ces curl jouent la passerelle à la main ; simulateur/simulateur.py (étape 6) la joue en continu.
 set -euo pipefail
 
 # 0. Démarrer le serveur (terminal 1)
@@ -23,3 +24,6 @@ curl -s localhost:8000/api/v1/abris/ABRI-01/attente
 # 5. Cas 2 : l'assistant citoyen (position de l'usager : centre-ville)
 curl -s -X POST localhost:8000/api/v1/assistant -H "Content-Type: application/json" \
   -d '{"latitude":6.1319,"longitude":1.2228,"profil":"femme enceinte"}'
+
+# 6. Sans matériel, en continu : capteurs virtuels (Open-Meteo), bus virtuels et passerelle
+# python ../simulateur/simulateur.py --bus 3 --pm25 45      # puis ouvrir localhost:8000/ecran?abri=ABRI-01

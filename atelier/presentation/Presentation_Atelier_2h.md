@@ -7,7 +7,7 @@
 
 <img src="../assets/boucle_abri.svg" style="max-height:78mm;margin-top:6mm">
 
-Fil rouge : **l'Abri Bus Intelligent** et **l'Assistant Citoyen**
+Fil rouge : **l'Abri Bus Intelligent** et **l'Assistant Citoyen**, version atelier : **des PC, Internet, et un terrain simulé**
 
 ---
 
@@ -73,6 +73,53 @@ mais **elle n'arrive pas là où la décision se prend.**
 
 ---
 
+## Le besoin, en clair : ce qu'on a, ce qu'on n'a pas
+
+<div class="grid3 top" markdown>
+<div class="callout leaf" markdown>
+### ✅ Ce que nous avons
+- des **ordinateurs**
+- **Internet**
+- Python, une API, une base
+- **Open-Meteo** : météo et qualité de l'air, gratuites, à n'importe quel point de Lomé
+- de **vrais usagers**, à de vrais arrêts
+</div>
+<div class="callout off-block" markdown>
+### <span class="absent">ABSENT</span> Ce que nous n'avons pas
+- <span class="off">capteurs SDS011, BME280</span>
+- <span class="off">cartes ESP32, bandeau LED</span>
+- <span class="off">passerelle LoRa</span>
+- <span class="off">panneau solaire, batterie</span>
+- <span class="off">bus équipés d'un GPS</span>
+</div>
+<div class="callout teal" markdown>
+### <span class="sim">SIMULÉ</span> Donc on simule le terrain
+- **capteur virtuel** = Open-Meteo à la position de l'abri
+- **bus virtuels** qui roulent sur la ligne et **poussent leur GPS** toutes les 5 s
+- **passerelle virtuelle** = un script qui envoie le **même JSON**
+- **LED virtuelle** = un écran web
+</div>
+</div>
+
+<div class="case" markdown>**Votre mission :** faire tourner, sur vos PC, la boucle **complète** (données → API → base → décision) pour qu'à un arrêt de Lomé, un usager sache s'il doit **attendre, s'abriter ou partir**. Puis **prouver** que votre chaîne dit vrai.</div>
+
+---
+
+## Même boucle, maillons remplacés : rien d'autre ne change
+
+| Maillon | Prévu sur le terrain | Dans l'atelier : ce que vous faites | |
+|---|---|---|---|
+| **Énergie** | <span class="off">solaire 20 W + LiFePO4</span> | PC sur secteur ; délestage → le script **tamponne** et renvoie | <span class="tag leaf">RÉEL</span> |
+| **Capteur** air, chaleur | <span class="off">SDS011 + BME280</span> | **Open-Meteo** aux coordonnées de l'abri (+ effets locaux simulés) | <span class="tag leaf">RÉEL</span> <span class="sim">SIMULÉ</span> |
+| **Capteur** bus | <span class="off">GPS du téléphone chauffeur</span> | **bus virtuels** sur le tracé de la ligne, position toutes les 5 s | <span class="sim">SIMULÉ</span> |
+| **Transmission** | <span class="off">LoRa 868 → passerelle</span> | `simulateur.py` → HTTPS, **même trame JSON** | <span class="tag leaf">RÉEL</span> |
+| **Modèle · Trigger** | seuils, ETA × k_pluie | **inchangés** : c'est le même backend | <span class="tag leaf">RÉEL</span> |
+| **Action** | <span class="off">bandeau LED</span> | écran web `/ecran` + minutes d'attente + assistant | <span class="tag leaf">RÉEL</span> |
+
+<div class="case" markdown>**Le jour où le matériel arrive**, on arrête le simulateur et on branche la passerelle. **Le backend, la base et l'analyse ne bougent pas.** Et chaque donnée simulée est **étiquetée** `capteur_virtuel` : on ne ment jamais sur sa source.</div>
+
+---
+
 <!-- slide: dark section -->
 <div class="num">1</div>
 
@@ -90,7 +137,7 @@ Trois cultures, une boucle, deux temporalités, cinq questions
 </div>
 <div markdown>
 - **Design Thinking** : partir de l'humain *situé* (qui, où, quand, quelle décision ?)
-- **Ingénierie système** : respecter les flux et les contraintes physiques (énergie, radio, poussière)
+- **Ingénierie système** : respecter les flux et les contraintes (<span class="off">radio, poussière</span> ici : quotas d'API, délestages, coupures réseau)
 - **Prototypage frugal** : livrer vite, sans dépendance lourde au cloud
 
 <div class="callout amber" markdown>Un projet terrain réussi, c'est **les trois à la fois** : il touche quelqu'un, il tient dehors, et il existe *cette semaine*.</div>
@@ -103,10 +150,14 @@ Trois cultures, une boucle, deux temporalités, cinq questions
 
 ```mermaid
 flowchart LR
-  I["Environnement interne<br/>ESP32 · capteurs · LoRa<br/>logiciel · plante"]
+  X["ESP32 · capteurs · LoRa · plante<br/>(absents de l'atelier)"]
+  I["Environnement interne<br/>simulateur · API · base<br/>logiciel"]
   A(["Artefact<br/>Abri bus intelligent"])
   E["Environnement externe<br/>chaleur · poussière · pluie<br/>usagers vulnérables"]
+  X -.-> I
   I <--> A <--> E
+  classDef off fill:#f1f3f5,stroke:#adb5bd,stroke-dasharray:5 4,color:#8a98a3
+  class X off
   classDef interne fill:#e7eef4,stroke:#2f6f9f,color:#0f2a3d
   classDef artefact fill:#163a52,stroke:#e8a33d,stroke-width:3px,color:#ffffff
   classDef externe fill:#fdf1dd,stroke:#e8a33d,color:#6b3d05
@@ -140,12 +191,12 @@ flowchart LR
 
 | Maillon | Cas 1 : Abri Bus | Cas 2 : Assistant Citoyen |
 |---|---|---|
-| **Énergie** | Solaire 20 W + LiFePO4, 30-40 Wh/jour, duty-cycle SDS011 | Serveur sur secteur ; coût = appels LLM |
-| **Capteur** | SDS011 (PM2.5), BME280 (T, HR), GPS chauffeur | Question + position de l'usager, événements, Open-Meteo |
-| **Transmission** | LoRa 868 MHz → passerelle → HTTPS | HTTPS REST (PWA, bot) |
+| **Énergie** | <span class="off">Solaire 20 W + LiFePO4, duty-cycle SDS011</span> PC sur secteur, tampon anti-délestage | Serveur sur secteur ; coût = appels LLM |
+| **Capteur** | <span class="off">SDS011, BME280, GPS chauffeur</span> Open-Meteo à l'abri, bus virtuels | Question + position de l'usager, événements, Open-Meteo |
+| **Transmission** | <span class="off">LoRa 868 MHz → passerelle</span> simulateur → HTTPS | HTTPS REST (PWA, bot) |
 | **Modèle** | Seuils OMS, T° ressentie, ETA × k_pluie | Scoring déterministe + LLM qui verbalise |
 | **Trigger** | Cycle 60 s, seuil franchi, pluie annoncée | Requête de l'usager (ou 6h30) |
-| **Action** | LED, minutes d'attente, ombre végétale | « Partez à 17h42, privilégiez le lieu couvert » |
+| **Action** | <span class="off">LED, ombre végétale</span> écran `/ecran`, minutes d'attente | « Partez à 17h42, privilégiez le lieu couvert » |
 
 <div class="case" markdown>**Même ossature, deux produits différents.** C'est exactement ce que vous allez faire : **transposer** l'ossature à *votre* terrain.</div>
 
@@ -160,7 +211,7 @@ flowchart LR
 <div markdown>
 <span class="tag hot">CHAUDE</span> **secondes → minutes**
 *« Que dois-je faire maintenant ? »*
-LED rouge · « bus dans 6 min » · alerte pluie
+écran rouge · « bus dans 6 min » · alerte pluie
 
 <span class="tag cold">FROIDE</span> **jours → saisons**
 *« Que s'est-il passé ? Que faut-il changer ? »*
@@ -178,7 +229,7 @@ historique · heatmap · effet du végétal · politique publique
 flowchart LR
   subgraph HOT["Boucle chaude · secondes à minutes"]
     direction LR
-    S["Capteurs · GPS bus<br/>Open-Meteo"] --> R["Règles à seuils<br/>ETA · alerte pluie"] --> A["LED · message<br/>réponse LLM"]
+    S["Capteurs virtuels · bus simulés<br/>Open-Meteo"] --> R["Règles à seuils<br/>ETA · alerte pluie"] --> A["Écran · message<br/>réponse LLM"]
   end
   subgraph COLD["Boucle froide · jours à saisons"]
     direction LR
@@ -207,13 +258,13 @@ flowchart LR
 |---|---|
 | **Pourquoi** | Protéger des usagers exposés, rendre l'attente prévisible |
 | **Quoi** | PM2.5, T° ressentie, position du bus |
-| **Où** | Sous l'abri, à **1,5-2 m** (hauteur de respiration), à l'ombre |
+| **Où** | <span class="off">sous l'abri, à 1,5-2 m</span> les **coordonnées GPS exactes** de l'abri (c'est là qu'on interroge Open-Meteo) |
 | **Quand** | Toutes les 60 s ; pic 7h-9h ; Harmattan nov.-mars |
-| **Comment** | ESP32 + LoRa + FastAPI + SQLite |
+| **Comment** | <span class="off">ESP32 + LoRa</span> simulateur + FastAPI + SQLite |
 </div>
 </div>
 
-<div class="case" markdown>**Le « Où » est une donnée, pas un décor.** Un capteur au soleil mesure… son boîtier. Un capteur à 3 m de haut ne mesure pas ce que respire l'usager.</div>
+<div class="case" markdown>**Le « Où » est une donnée, pas un décor.** Open-Meteo calcule sur une **maille de plusieurs kilomètres** : il ne voit ni l'ombre de l'abri, ni le pot d'échappement du bus. Dites-le, et dites ce que le simulateur ajoute.</div>
 
 ---
 
@@ -226,8 +277,9 @@ flowchart LR
 <div markdown>
 | | Ce qu'il apporte à l'abri |
 |---|---|
-| ⚡ **Électronique** | câblage, 74AHCT125, budget énergie, boîtier ventilé |
-| 💻 **Software** | firmware, API FastAPI, schéma SQL, tests |
+| <span class="off">⚡ Électronique : câblage, boîtier</span> | |
+| 🛰️ **Terrain virtuel** | simulateur, Open-Meteo, pannes, budget d'appels, fiches du futur matériel |
+| 💻 **Software** | API FastAPI, schéma SQL, tests |
 | 🎨 **Design** | lisibilité des couleurs, emplacement, acceptabilité, message |
 
 <p class="small">Dans chaque équipe : <strong>un référent par colonne</strong>, et tout le monde lit la même boucle.</p>
@@ -266,7 +318,7 @@ flowchart LR
 
 <div class="grid2" markdown>
 <div markdown>
-| PM2.5 (µg/m³) | LED | Message |
+| PM2.5 (µg/m³) | Écran | Message |
 |---|---|---|
 | ≤ 15 | <span class="tag leaf">VERT</span> | Air bon |
 | 15-35 | <span class="tag amber">JAUNE</span> | Sensibles : limitez l'effort |
@@ -279,7 +331,7 @@ flowchart LR
 <div markdown>
 <img src="../assets/livre/hysteresis.svg" style="max-height:80mm">
 
-<p class="small">Une <strong>hystérésis</strong> évite la LED qui clignote entre deux couleurs à chaque bouffée de poussière.</p>
+<p class="small">Une <strong>hystérésis</strong> évite l'écran qui clignote entre deux couleurs à chaque bouffée de poussière.</p>
 </div>
 </div>
 
@@ -291,17 +343,18 @@ flowchart LR
 
 <div class="grid2" markdown>
 <div markdown>
-<img src="../assets/livre/energie.svg" style="max-height:96mm">
+<img class="grise" src="../assets/livre/energie.svg" style="max-height:96mm">
 </div>
 <div markdown>
-**Budget de l'abri : ~30-40 Wh/jour**
+<p class="small"><span class="absent">SUR LE TERRAIN</span> <span class="off">budget ~30-40 Wh/jour, SDS011 en duty-cycle, LED plafonnées, LoRa &lt; 1 % du temps, panneau 20 W + LiFePO4</span></p>
 
-- SDS011 allumé **30 s par minute** seulement (duty-cycle)
-- LED **plafonnées**, baissées la nuit
-- LoRa : 0,4 s d'émission par minute, **< 1 %** du temps
-- Panneau 20 W + LiFePO4 = plusieurs jours sans soleil
+**Dans l'atelier, l'énergie reste un maillon :**
 
-<div class="callout amber" markdown>**Frugalité = robustesse.** Moins on consomme, moins on tombe en panne, et plus on peut déployer d'abris.</div>
+- **délestages** : le PC s'éteint, Internet tombe… le simulateur **tamponne** les trames et les renvoie au retour du réseau
+- **budget d'appels** : Open-Meteo gratuit ≈ 10 000 appels/jour ; 3 abris × 2 appels / 10 min ≈ **860 / jour**
+- **coût** : chaque réponse du LLM se paie
+
+<div class="callout amber" markdown>**Frugalité = robustesse.** Moins on appelle, moins on stocke, moins on tombe en panne, et plus on peut ajouter d'abris.</div>
 </div>
 </div>
 
@@ -312,7 +365,7 @@ flowchart LR
 
 # Le patron, en vrai
 
-Un système complet qui tourne déjà : à vous de le cloner, de le casser et de le transposer
+Un système complet qui tourne déjà, **même sans matériel** : à vous de le cloner, de le casser et de le transposer
 
 ---
 
@@ -320,29 +373,30 @@ Un système complet qui tourne déjà : à vous de le cloner, de le casser et de
 
 ```mermaid
 flowchart LR
-  CAP["Capteurs<br/>SDS011 · BME280"] --> ESP["ESP32<br/>nœud"]
-  ESP --> LED["Bandeau LED"]
-  ESP -- "LoRa 868" --> GW["Passerelle<br/>LoRa"]
-  GW -- "HTTPS" --> API["FastAPI<br/>main.py"]
-  API -. "alerte pluie" .-> GW
-  PH["Téléphone<br/>chauffeur"] -- "GPS 5 s" --> API
-  OM["Open-Meteo"] --> API
+  CAP["Capteurs<br/>SDS011 · BME280"] -.-> ESP["ESP32<br/>nœud"]
+  ESP -. "LoRa 868" .-> GW["Passerelle<br/>LoRa"]
+  GW -.-> API
+  PH["Téléphone<br/>chauffeur"] -.-> API
+  OM["Open-Meteo"] --> SIM["simulateur.py<br/>capteurs virtuels<br/>bus virtuels · tampon"]
+  SIM -- "HTTPS · même JSON<br/>trames 60 s · GPS 5 s" --> API["FastAPI<br/>main.py"]
+  OM --> API
   EV["Événements"] --> API
   API --> DB[("SQLite<br/>base froide")]
   API --> LLM["LLM"]
+  API --> ECR["Écran /ecran<br/>LED virtuelle"]
   DB --> HM["Heatmap<br/>IDW"]
   USER["Usager"] <--> API
-  classDef terrain fill:#eaf6ef,stroke:#6fbf8e,color:#173d26
+  classDef off fill:#f1f3f5,stroke:#adb5bd,stroke-dasharray:5 4,color:#8a98a3
+  classDef sim fill:#e3f6f8,stroke:#0c8599,stroke-width:2px,color:#0b4f5a
   classDef cloud fill:#e7eef4,stroke:#2f6f9f,color:#0f2a3d
   classDef ext fill:#163a52,stroke:#0f2a3d,color:#ffffff
-  classDef radio fill:#fdf1dd,stroke:#e8a33d,stroke-width:2px,color:#6b3d05
-  class CAP,ESP,LED terrain
+  class CAP,ESP,GW,PH off
+  class SIM,ECR sim
   class API,DB,LLM,HM cloud
-  class OM,EV,USER,PH ext
-  class GW radio
+  class OM,EV,USER ext
 ```
 
-<p class="small">Tout est dans le dépôt : <code>firmware/</code> · <code>backend/</code> · <code>spatial/</code> · <code>tests/</code></p>
+<p class="small">En pointillés gris : le matériel absent (son code reste dans <code>firmware/</code>). En bleu-vert : ce qui le remplace (<code>simulateur/</code>, <code>backend/ecran.html</code>). Le reste ne change pas.</p>
 
 ---
 
@@ -350,12 +404,12 @@ flowchart LR
 
 <div class="grid2 top" markdown>
 <div markdown>
-**En direct**
+**En direct, sans matériel**
 
-1. Souffler près du SDS011 → la LED passe **du vert à l'orange**
-2. Un doigt sur le BME280 → la T° ressentie monte → **pulsation**
-3. Le serveur annonce la pluie → **point bleu** qui court
-4. Le bus approche → `GET /abris/ABRI-01/attente`
+1. `python simulateur/simulateur.py` → les trames arrivent, l'écran `/ecran` s'allume
+2. <span class="off">souffler sur le SDS011</span> `--pm25 45` → l'écran passe **à l'orange**
+3. <span class="off">doigt sur le BME280</span> `--plus-chaud 8` → **pulsation**
+4. Les bus virtuels roulent → `GET /abris/ABRI-01/attente`
 
 ```json
 {"eta_min": 5.2, "coeff_pluie": 1.0,
@@ -370,7 +424,7 @@ flowchart LR
 - **ETA = distance × 1,3 / vitesse × k_pluie**
 - `k_pluie` = **défaut** aujourd'hui, **appris** demain (boucle froide)
 
-<div class="callout leaf" markdown>Plan B si le matériel boude : `backend/demo.sh` simule la passerelle avec `curl`. **Une démo ne doit jamais dépendre du Wi-Fi.**</div>
+<div class="callout leaf" markdown>Plan B sans Internet : `--hors-ligne` (météo synthétique) ou `backend/demo.sh` (`curl` pur). **Une démo ne doit jamais dépendre du Wi-Fi.**</div>
 </div>
 </div>
 
@@ -392,7 +446,7 @@ flowchart LR
 <div markdown>
 **Ce que ça illustre**
 
-- La **fusion** de 5 sources : abris, Open-Meteo, bus, événements, usager
+- La **fusion** de 5 sources : abris, Open-Meteo, bus (simulés), événements, usager
 - La **transparence** : la réponse renvoie aussi le JSON `faits`, et chaque chiffre est traçable
 - La **donnée locale** (les événements de Lomé) : c'est *vous* qui la collectez
 
@@ -418,23 +472,23 @@ flowchart LR
 
 <div class="grid2" markdown>
 <div markdown>
-**Le toit végétal rafraîchit-il vraiment ?**
-
-- Un abri **végétalisé** et un abri **témoin**, mêmes capteurs, même rue
-- Comparaison **heure par heure** (vue SQL `v_effet_vegetal`)
-- Au moins **5 jours** consécutifs, et deux capteurs co-localisés pour calibrer
+<span class="tag cold">VALIDATION</span> **Votre chaîne dit-elle vrai ?**
+Le simulateur cache une vérité : **−1,8 °C à 14h** sous l'abri végétalisé. Votre analyse doit la **retrouver**.
 
 ```sql
-SELECT ROUND(AVG(delta_temp_c), 2)
-FROM v_effet_vegetal;   -- négatif = plus frais
+SELECT ROUND(AVG(delta_temp_c), 2) FROM v_effet_vegetal
+WHERE substr(heure, 12, 2) BETWEEN '13' AND '15';
 ```
+
+<span class="tag leaf">QUESTION RÉELLE</span> **Sur l'historique Open-Meteo** (jusqu'à 92 jours) : combien d'heures par jour le ressenti dépasse 38 °C au Grand Marché ? À quelles heures conseiller le bus ?
 </div>
 <div markdown>
-<img src="../assets/livre/capteur-situe.svg" style="max-height:92mm">
+<img class="grise" src="../assets/livre/capteur-situe.svg" style="max-height:80mm">
+<p class="small"><span class="off">abri végétalisé + abri témoin, mêmes capteurs, même rue, 12 jours</span> : pour le jour où le matériel arrive</p>
 </div>
 </div>
 
-<div class="case" markdown>**C'est la boucle froide qui transforme un gadget en argument de politique publique :** « −2 °C mesurés sous l'abri végétalisé, sur 12 jours ».</div>
+<div class="case" markdown>**Honnêteté :** ce mois-ci, on ne prouve **pas** que le toit rafraîchit (il n'y a pas de toit). On prouve que la **chaîne sait le mesurer**, et on répond à une **vraie** question sur des données réelles. C'est déjà un argument pour financer le premier abri.</div>
 
 ---
 
@@ -447,10 +501,10 @@ FROM v_effet_vegetal;   -- négatif = plus frais
 <div markdown>
 | Test | Sur l'abri |
 |---|---|
-| **Énergie** | 48 h sur batterie, Wh/jour mesurés |
-| **Mesure** | souffle → PM2.5 monte ; capteur vs Open-Meteo |
+| **Énergie** | <span class="off">48 h sur batterie</span> 48 h sur PC, une coupure rattrapée par le tampon |
+| **Mesure** | <span class="off">souffle → PM2.5 monte</span> `--pm25 45` → la base suit ; trame vs Open-Meteo brut |
 | **Trigger** | seuil franchi → bonne couleur, pas de clignotement |
-| **Action** | un usager comprend la LED **sans explication** |
+| **Action** | à un **vrai** arrêt, un usager comprend l'écran **sans explication** |
 </div>
 </div>
 
@@ -475,9 +529,9 @@ Quatre sprints, quatre jalons. Chaque semaine, on montre une preuve.
 
 | | Thème | Livrables | Jalon : on passe si… |
 |---|---|---|---|
-| **S1** | Cadrer & brancher | L1 Canevas · L2 Matrice boucle · L3 Rôles · L4 Dépôt Git | **J1** une mesure réelle de *votre* capteur est dans *votre* base |
-| **S2** | Adapter & fiabiliser | L5 Câblage + budget énergie · L6 Boîtier · L7 Journal des pannes | **J2** 48 h de fonctionnement sans intervention |
-| **S3** | Collecter & analyser | L8 Plan d'expérience · L9 Données ≥ 5 j · L10 Carte/graphique + limites | **J3** l'analyse répond à *votre* question |
+| **S1** | Cadrer & brancher | L1 Canevas · L2 Matrice boucle · L3 Rôles · L4 Dépôt Git | **J1** une trame de *votre* capteur virtuel est dans *votre* base |
+| **S2** | Adapter & fiabiliser | L5 <span class="off">Câblage + énergie</span> Flux + budget d'appels · L6 <span class="off">Boîtier</span> Capteur virtuel honnête · L7 Journal des pannes | **J2** 48 h sans intervention, coupures comprises |
+| **S3** | Collecter & analyser | L8 Plan d'expérience · L9 Données ≥ 5 j · L10 Carte/graphique + limites | **J3** l'analyse répond à *votre* question **et** retrouve la vérité du simulateur |
 | **S4** | Valider & convaincre | L11 Retours usagers · L12 Démo + vidéo · L13 Soutenance | **J4** la démo se rejoue sans vous |
 
 <div class="case" markdown>Le **guide étudiant** détaille chaque livrable : **pourquoi, quoi, comment, quand, où**, et « c'est fini quand… ».</div>
@@ -495,7 +549,7 @@ Quatre sprints, quatre jalons. Chaque semaine, on montre une preuve.
 </div>
 <div class="callout leaf" markdown>
 ### Mar → jeu : faire
-- terrain le matin (fraîcheur)
+- terrain le matin : relever les abris, observer, interroger
 - code l'après-midi
 - **commit chaque soir**
 </div>
@@ -507,35 +561,36 @@ Quatre sprints, quatre jalons. Chaque semaine, on montre une preuve.
 </div>
 </div>
 
-<div class="case" markdown>**Règle des 48 h :** bloqué plus de 2 jours sur un maillon ? On **simule** ce maillon (données factices, `curl`) et on avance sur les autres. On y reviendra.</div>
+<div class="case" markdown>**Règle des 48 h :** bloqué plus de 2 jours sur un maillon ? On le **simule plus simplement** (`--hors-ligne`, données factices, `curl`) et on avance sur les autres. On y reviendra.</div>
 
 ---
 
 ## Transposer : la même ossature, partout dans la ville
 
-| Terrain | Capteur | Trigger | Action chaude | Question froide |
+| Terrain | Capteur : <span class="off">matériel</span> → sans matériel | Trigger | Action chaude | Question froide |
 |---|---|---|---|---|
-| 🛒 **Marché couvert** | T°, CO₂, comptage | CO₂ > 1200 ppm | LED « aérez », message aux commerçants | Quelles allées surchauffent, à quelle heure ? |
-| 🏫 **Cour d'école** | T° de surface, ombre | T° ressentie ≥ 35 °C | Récréation à l'ombre, brumisateur | Quels arbres planter, et où ? |
-| 🏥 **File d'un centre de santé** | Comptage, T° | attente > 45 min | Affichage du temps d'attente | Quelles heures conseiller aux patients ? |
-| 🌊 **Caniveau / rue inondable** | Niveau d'eau | Niveau > seuil | Alerte riverains, panneau | Quelles rues curer en priorité ? |
+| 🛒 **Marché couvert** | <span class="off">CO₂, comptage</span> T° Open-Meteo + fréquentation simulée | CO₂ > 1200 ppm | écran « aérez », message aux commerçants | Quelles allées surchauffent, à quelle heure ? |
+| 🏫 **Cour d'école** | <span class="off">T° de surface</span> ressenti + indice UV Open-Meteo | T° ressentie ≥ 35 °C | Récréation à l'ombre | Quels arbres planter, et où ? |
+| 🏥 **File d'un centre de santé** | <span class="off">comptage</span> arrivées de patients simulées | attente > 45 min | Affichage du temps d'attente | Quelles heures conseiller aux patients ? |
+| 🌊 **Caniveau / rue inondable** | <span class="off">niveau d'eau</span> pluie Open-Meteo + niveau simulé | Niveau > seuil | Alerte riverains | Quelles rues curer en priorité ? |
 
 <div class="case" markdown>**À vous dans 10 minutes :** choisissez *votre* terrain, puis remplissez le canevas de transposition.</div>
 
 ---
 
-## Les 6 pièges qui coulent un projet en 1 mois
+## Les 7 pièges qui coulent un projet en 1 mois
 
 <div class="grid2 top" markdown>
 <div markdown>
 1. ❌ **Commencer par le code** → ✅ commencer par la décision de l'usager
-2. ❌ **Le capteur parfait** → ✅ le capteur qui marche **lundi**
-3. ❌ **Oublier l'énergie** → ✅ budget Wh/jour dès S1
+2. ❌ **Attendre le matériel** → ✅ simuler **lundi**, brancher plus tard
+3. ❌ **Oublier l'énergie** → ✅ délestages et quotas d'API prévus dès S1
 </div>
 <div markdown>
 4. ❌ **Pas de témoin** → ✅ un point de comparaison dès S3
 5. ❌ **Le LLM qui invente** → ✅ le code calcule, le LLM verbalise
-6. ❌ **La démo qui dépend du Wi-Fi** → ✅ vidéo de secours + simulation
+6. ❌ **La démo qui dépend du Wi-Fi** → ✅ vidéo de secours + `--hors-ligne`
+7. ❌ **Faire passer le simulé pour du réel** → ✅ chaque donnée étiquetée
 </div>
 </div>
 
@@ -548,19 +603,19 @@ Quatre sprints, quatre jalons. Chaque semaine, on montre une preuve.
 <div class="grid2 top" markdown>
 <div class="callout" markdown>
 ### ⚡ Sécurité
-Batteries lithium protégées, boîtier IP65, câbles fixés. **Jamais** sur du mobilier public sans l'accord de son propriétaire.
+<span class="off">Batteries lithium, boîtier IP65.</span> À un vrai arrêt : prudence au bord de la route, on se présente, on ne laisse **aucun** PC ou téléphone sans surveillance.
 </div>
 <div class="callout" markdown>
 ### 🔒 Données personnelles
-La position d'un chauffeur est une donnée personnelle : **consentement**, minimisation, rien en clair.
+Les bus sont simulés, mais les **retours d'usagers** sont réels : **consentement**, anonymat, rien en clair.
 </div>
 <div class="callout" markdown>
-### 🩺 Honnêteté sanitaire
-Un capteur low-cost non calibré ne dit **jamais** qu'un air est « sans danger ».
+### 🩺 Honnêteté des données
+Open-Meteo est un **modèle** à maille de plusieurs km, pas un capteur. Simulé = étiqueté. Jamais « air sans danger ».
 </div>
 <div class="callout" markdown>
 ### 🔁 Reproductibilité
-Tout résultat se **régénère** depuis la base et le code du dépôt.
+Tout résultat se **régénère** depuis le code du dépôt (`--graine 42` : même simulation, mêmes chiffres).
 </div>
 </div>
 
@@ -574,7 +629,7 @@ Tout résultat se **régénère** depuis la base et le code du dépôt.
 |---|---|
 | Pertinence territoriale : Pourquoi / Où | 20 |
 | Les deux boucles, de bout en bout | 25 |
-| Données réelles honnêtes (témoin, calibration, limites) | 20 |
+| Données honnêtes (réel / simulé étiqueté, témoin, vérité retrouvée, limites) | 20 |
 | Analyse froide et conclusions justifiées | 20 |
 | Code, dépôt, documentation, communication | 15 |
 </div>
@@ -610,13 +665,13 @@ Tout résultat se **régénère** depuis la base et le code du dépôt.
 </div>
 <div class="callout amber" markdown>
 ### 2 · Boucle (12 min)
-- 6 maillons : Énergie → … → Action
+- 6 maillons : Énergie → … → Action, et pour chaque maillon matériel, son **jumeau simulé**
 - **Chaude** : quel seuil, quelle action ?
 - **Froide** : quelle question trancher en 1 mois ?
 </div>
 <div class="callout leaf" markdown>
 ### 3 · Preuve (8 min)
-- **Où** exactement (GPS, hauteur) ?
+- **Où** exactement (GPS de l'abri) ?
 - **Témoin** : à quoi comparer ?
 - **Succès** : quel chiffre dans un mois ?
 </div>
@@ -638,7 +693,8 @@ Tout résultat se **régénère** depuis la base et le code du dépôt.
 **Avant de partir :**
 
 - ✅ photo du canevas dans le dépôt (`docs/canevas.jpg`)
-- ✅ les rôles Électronique / Software / Design attribués
+- ✅ les rôles Terrain virtuel / Software / Design attribués
+- ✅ la liste de ce qui sera **réel** et de ce qui sera **simulé**
 - ✅ le jalon **J1** noté dans l'agenda de l'équipe
 - ✅ le guide étudiant ouvert sur la fiche **L1**
 </div>
