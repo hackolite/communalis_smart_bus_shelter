@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Écran de l'abri · LED virtuelle</title>
+<style>
+  :root { --navy: #0f2a3d; --amber: #e8a33d; --sky: #8fb3cc; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: var(--navy); color: #fff;
+         font-family: "Liberation Sans", Helvetica, Arial, sans-serif;
+         display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; }
+  h1 { margin: 0; font-size: 26px; color: var(--sky); font-weight: normal; }
+  #led { width: 220px; height: 220px; border-radius: 50%; background: #555;
+         box-shadow: 0 0 60px 10px currentColor; color: #555; transition: background .6s, color .6s; }
+  #led.pulse { animation: pulse 2.4s ease-in-out infinite; }
+  #led.pulse.fast { animation-duration: 1s; }
+  @keyframes pulse { 50% { opacity: .45; } }
+  #pluie { width: 320px; height: 10px; border-radius: 5px; background: #ffffff14; position: relative;
+           overflow: hidden; visibility: hidden; }
+  #pluie.on { visibility: visible; }
+  #pluie::after { content: ""; position: absolute; top: 0; left: -20px; width: 20px; height: 10px;
+                  border-radius: 5px; background: #4dabf7; animation: run 1.6s linear infinite; }
+  @keyframes run { to { left: 100%; } }
+  #bus { font-size: 54px; font-weight: bold; color: var(--amber); }
+  #msg { font-size: 22px; max-width: 640px; text-align: center; }
+  #meta { font-size: 13px; color: var(--sky); }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 99px; background: #e8a33d33;
+           color: var(--amber); font-size: 12px; letter-spacing: .08em; }
+</style>
+</head>
+<body>
+  <h1 id="nom">Abri…</h1>
+  <div id="led" title="LED virtuelle : couleur = qualité de l'air"></div>
+  <div id="pluie" title="Point bleu qui court : pluie en cours ou annoncée"></div>
+  <div id="bus">Bus : …</div>
+  <div id="msg">Connexion au serveur…</div>
+  <div id="meta"></div>
+<script>
+  // Action de la boucle chaude, sans matériel : cet écran remplace le bandeau LED de l'abri.
+  const COULEURS = { VERT: '#40c057', JAUNE: '#fcc419', ORANGE: '#fd7e14', ROUGE: '#e03131', VIOLET: '#7048e8' };
+  const abri = new URLSearchParams(location.search).get('abri') || 'ABRI-01';
+  const $ = (id) => document.getElementById(id);
+
+  async function rafraichir() {
+    try {
+      const r = await fetch(`/api/v1/abris/${encodeURIComponent(abri)}/attente`);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const d = await r.json();
+      $('nom').textContent = d.abri;
+      const led = $('led');
+      const couleur = d.air ? COULEURS[d.air.niveau] : '#555';
+      led.style.background = couleur;
+      led.style.color = couleur;
+      const ressentie = d.air ? d.air.temp_ressentie_c : null;
+      led.classList.toggle('pulse', ressentie !== null && ressentie >= 32);
+      led.classList.toggle('fast', ressentie !== null && ressentie >= 38);
+      $('pluie').classList.toggle('on', d.pluie_en_cours);
+      const eta = d.attente.eta_min;
+      $('bus').textContent = eta === null ? 'Aucun bus proche' : `Bus dans ${Math.round(eta)} min`;
+      $('msg').textContent = d.air ? d.air.message : 'Pas de mesure récente.';
+      const virtuel = d.air && d.air.source === 'capteur_virtuel'
+        ? ' <span class="badge">CAPTEUR VIRTUEL</span>' : '';
+      $('meta').innerHTML = d.air
+        ? `PM2.5 ${d.air.pm25.toFixed(0)} µg/m³ · ressentie ${ressentie ?? '?'} °C · ${d.air.horodatage}${virtuel}`
+        : '';
+    } catch (e) {
+      $('msg').textContent = 'Serveur injoignable : ' + e.message;
+    }
+  }
+  rafraichir();
+  setInterval(rafraichir, 5000);
+</script>
+</body>
+</html>

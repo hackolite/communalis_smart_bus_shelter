@@ -34,6 +34,7 @@ Il sert de **patron** que chaque équipe transpose ensuite à son propre terrain
     - 4.2 Base de données froide
     - 4.3 Backend Python (Cas 1 + Cas 2 + LLM)
     - 4.4 Heatmap multi-abris (Spatial Intelligence)
+    - 4.5 Terrain virtuel : l'atelier sans matériel
 - **5. Séance de lancement et feuille de route**
     - 5.1 Préparation
     - 5.2 Chronogramme de la démo intégrale
@@ -57,6 +58,12 @@ Il sert de **patron** que chaque équipe transpose ensuite à son propre terrain
 | `backend/main.py` | API FastAPI : GPS chauffeur, ETA, Open-Meteo, événements, LLM |
 | `backend/driver.html` | Mini-application (PWA) du téléphone du chauffeur |
 | `spatial/heatmap.py` | Heatmap IDW multi-abris (folium) |
+| `simulateur/simulateur.py` | Terrain virtuel : capteurs (Open-Meteo), passerelle et bus simulés (section 4.5) |
+| `backend/ecran.html` | « LED virtuelle » de l'abri, servie sur `/ecran` |
+
+<div class="callout teal" markdown>
+**Atelier de Lomé : des PC et Internet, pas de matériel.** Les sections sur le matériel (4.1 : ESP32, capteurs, LoRa, énergie solaire) restent la **référence** pour le jour où les abris seront équipés, mais elles ne sont **pas utilisées** pendant le mois. Les maillons matériels sont remplacés par `simulateur/simulateur.py` (section 4.5), qui envoie au backend **les mêmes trames JSON**, étiquetées `source = 'capteur_virtuel'`. Le backend, la base et l'analyse sont identiques.
+</div>
 
 <div class="callout amber" markdown>
 **Trois hypothèses à dire franchement aux étudiants** (elles font partie de la leçon d'ingénierie) :
@@ -340,6 +347,10 @@ La LED pulse en orange à AT ≥ 32 °C et en rouge à AT ≥ 38 °C.
 
 ## 4.1 Matériel et firmware ESP32 (Cas 1)
 
+<div class="callout off-block" markdown>
+<span class="absent">NON DISPONIBLE PENDANT L'ATELIER</span> Cette section décrit le matériel cible. Pendant le mois, il est remplacé par le terrain virtuel (section 4.5).
+</div>
+
 ### 4.1.1 Liste de matériel (kit par binôme)
 
 | Réf. | Composant | Qté | Remarque |
@@ -581,6 +592,9 @@ curl -s localhost:8000/api/v1/abris/ABRI-01/attente
 # 5. Cas 2 : l'assistant citoyen (usager au centre-ville)
 curl -s -X POST localhost:8000/api/v1/assistant -H "Content-Type: application/json" \
   -d '{"latitude":6.1319,"longitude":1.2228,"profil":"femme enceinte"}'
+
+# 6. Sans matériel, en continu : capteurs virtuels, bus virtuels, passerelle (section 4.5)
+python ../simulateur/simulateur.py --bus 3 --pm25 45   # puis /ecran?abri=ABRI-01
 ```
 
 > **Limites connues** (à discuter, c'est de l'ingénierie honnête) :
@@ -618,6 +632,33 @@ python spatial/heatmap.py --db backend/lome.db  # données réelles
 1. Dans la couche *Écart à la moyenne des témoins*, où sont les poches bleues ? *(Autour des abris végétalisés.)*
 2. Que se passe-t-il si l'on passe `--power` de 2 à 4 ? *(Les poches deviennent plus locales : c'est le paramètre de « portée » de chaque capteur.)*
 3. Pourquoi 18 points ne suffisent-ils pas à conclure ? *(Variabilité, emplacement, heure, absence d'appariement : lien direct avec `v_effet_vegetal`.)*
+
+## 4.5 Terrain virtuel : l'atelier sans matériel (`simulateur/simulateur.py`)
+
+**Le besoin.** Les étudiants n'ont que des ordinateurs et Internet. On garde la boucle entière, et on remplace chaque maillon matériel par un jumeau logiciel qui produit les **mêmes données**, au **même format**, à la **même fréquence** :
+
+| Maillon | Matériel (section 4.1) | Jumeau dans `simulateur.py` |
+|---|---|---|
+| Énergie | <span class="off">solaire 20 W + LiFePO4</span> | PC sur secteur ; **tampon** `simulateur/tampon.jsonl` qui garde les trames pendant une coupure et les renvoie au retour |
+| Capteur air/chaleur | <span class="off">SDS011, BME280</span> | Open-Meteo (`current`, `past_days` ≤ 92) aux coordonnées de chaque abri, cache 10 min, + effets locaux simulés (bus à moins de 60 m, heure de pointe, toit végétal) |
+| Capteur bus | <span class="off">téléphone du chauffeur</span> | bus virtuels sur le tracé de la ligne L1, 18 km/h, ralentis aux heures de pointe et par la pluie, position POSTée toutes les 5 s |
+| Transmission | <span class="off">LoRa 868 → passerelle</span> | `POST /api/v1/telemetry` et `/api/v1/bus/position`, même JSON, même `X-API-Key` |
+| Action | <span class="off">bandeau WS2812B</span> | `backend/ecran.html` servi sur `/ecran?abri=ABRI-01` |
+
+**La vérité cachée.** Le simulateur injecte des effets connus (constantes `VERITE` en haut du fichier) : −1,8 °C à 14h sous l'abri végétalisé, et des coefficients de retard par intensité de pluie. La boucle froide (`v_effet_vegetal`, `v_coeff_pluie`) doit les **retrouver** : c'est un test de la chaîne, pas un résultat sur le monde réel.
+
+```bash
+python simulateur/simulateur.py --bus 3               # temps réel
+python simulateur/simulateur.py --pm25 45             # « souffler sur le capteur »
+python simulateur/simulateur.py --plus-chaud 8        # « doigt sur le BME280 »
+python simulateur/simulateur.py --pluie 8 --pannes 0.05
+python simulateur/simulateur.py --historique 30 --graine 42   # 30 jours rejoués
+python simulateur/simulateur.py --hors-ligne          # sans Internet (météo synthétique)
+```
+
+> **Limites à dire :** Open-Meteo est un modèle (maille de l'ordre de 10 km pour la météo, ≈ 40 km pour la qualité de l'air CAMS) : tous les abris voisins reçoivent la même valeur de fond, et les différences entre abris viennent des hypothèses du simulateur. Le tracé de la ligne L1 est approximatif.
+
+Listing complet en annexe G.
 
 # 5. Séance de lancement et feuille de route étudiante
 
@@ -739,3 +780,7 @@ Les fichiers ci-dessous sont **la version de référence du dépôt** : le PDF e
 ## Annexe F : `spatial/heatmap.py`
 
 <!-- listing: spatial/heatmap.py -->
+
+## Annexe G : `simulateur/simulateur.py`
+
+<!-- listing: simulateur/simulateur.py -->

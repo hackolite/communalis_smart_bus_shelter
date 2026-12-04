@@ -23,6 +23,7 @@ MIST = "#b9c9d4"
 AMBER = "#e8a33d"
 LEAF = "#6fbf8e"
 HOT = "#f08c4a"
+OFF = "#6f8696"  # matériel absent de l'atelier : grisé et barré
 FONT = "Liberation Sans, Helvetica, Arial, sans-serif"
 
 
@@ -52,8 +53,10 @@ class Svg:
         weight="normal",
         anchor="middle",
         italic=False,
+        strike=False,
     ):
         style = ' font-style="italic"' if italic else ""
+        style += ' text-decoration="line-through"' if strike else ""
         self.add(
             f'<text x="{x}" y="{y}" font-family="{FONT}" font-size="{size}" fill="{color}" '
             f'font-weight="{weight}" text-anchor="{anchor}"{style}>{escape(s)}</text>'
@@ -131,23 +134,34 @@ def boucle_abri() -> Path:
         15,
         AMBER,
     )
+    s.text(
+        550,
+        98,
+        "Version atelier (des PC et Internet) : barré = matériel absent · en clair = ce qui le remplace",
+        12.5,
+        SKY,
+        italic=True,
+    )
+    # (maillon, matériel absent, ce que nous utilisons à la place, couleur)
     links = [
-        ("ÉNERGIE", ["Panneau 20 W", "LiFePO4 12,8 V", "30-40 Wh/jour"], LEAF),
-        ("CAPTEUR", ["SDS011 (PM2.5)", "BME280 (T, HR)", "GPS chauffeur"], SKY),
-        ("TRANSMISSION", ["LoRa 868 MHz", "passerelle → HTTPS", "4G téléphone"], SKY),
-        ("MODÈLE", ["seuils OMS", "T° ressentie", "ETA × k_pluie"], AMBER),
-        ("TRIGGER", ["cycle 60 s", "PM2.5 ≥ 35", "pluie annoncée"], AMBER),
-        ("ACTION", ["bandeau LED", "minutes d'attente", "ombre végétale"], HOT),
+        ("ÉNERGIE", ["Panneau 20 W + LiFePO4"], ["PC sur secteur", "tampon anti-coupure"], LEAF),
+        ("CAPTEUR", ["SDS011 · BME280"], ["Open-Meteo à l'abri", "bus virtuels (GPS)"], SKY),
+        ("TRANSMISSION", ["LoRa → passerelle"], ["HTTPS, même JSON", "simulateur.py"], SKY),
+        ("MODÈLE", [], ["seuils OMS", "T° ressentie", "ETA × k_pluie"], AMBER),
+        ("TRIGGER", [], ["cycle 60 s", "PM2.5 ≥ 35", "pluie annoncée"], AMBER),
+        ("ACTION", ["bandeau LED"], ["écran /ecran", "minutes d'attente"], HOT),
     ]
     xs = [100 + i * 180 for i in range(6)]
     y = 175
-    for i, (title, items, color) in enumerate(links):
+    for i, (title, absent, items, color) in enumerate(links):
         if i < 5:
             s.arrow(xs[i] + 44, y, xs[i + 1] - 46, y, SKY, 2.5)
         s.glow_node(xs[i], y, 36, color, color)
         s.text(xs[i], y + 6, str(i + 1), 22, "#fff", "bold")
         s.text(xs[i], y + 70, title, 14, color, "bold")
-        s.lines(xs[i], y + 94, items, 13, MIST)
+        for k, item in enumerate(absent):
+            s.text(xs[i], y + 94 + k * 17, item, 12, OFF, strike=True)
+        s.lines(xs[i], y + 94 + len(absent) * 17, items, 13, MIST)
     # Retour : la boucle froide calibre la boucle chaude
     s.add(
         f'<path d="M {xs[5]} 335 C {xs[5]} 420, {xs[0]} 420, {xs[0]} 335" fill="none" '
@@ -183,16 +197,16 @@ def mois_4_sprints() -> Path:
             "Cadrer & brancher",
             ["Canevas validé", "Matrice boucle", "Dépôt Git", "1er bout en bout"],
             "J1",
-            "1 mesure réelle en base",
+            "1 trame virtuelle en base",
         ),
         (
             "S2",
             "Adapter & fiabiliser",
             [
-                "Câblage + énergie",
-                "Boîtier protégé",
+                ("Câblage + énergie", "Flux + budget d'appels"),
+                ("Boîtier protégé", "Capteur virtuel honnête"),
                 "Journal des pannes",
-                "API externe",
+                ("API externe", "Tampon anti-coupure"),
             ],
             "J2",
             "48 h sans intervention",
@@ -207,7 +221,7 @@ def mois_4_sprints() -> Path:
                 "Note de limites",
             ],
             "J3",
-            "données réelles analysées",
+            "vérité retrouvée",
         ),
         (
             "S4",
@@ -236,6 +250,9 @@ def mois_4_sprints() -> Path:
             s.add(
                 f'<circle cx="{x + 26}" cy="{yy - 5}" r="6" fill="none" stroke="{LEAF}" stroke-width="2"/>'
             )
+            if isinstance(item, tuple):  # (matériel absent, ce qui le remplace)
+                s.text(x + 44, yy + 15, item[0], 11, OFF, "normal", "start", strike=True)
+                item = item[1]
             s.text(x + 44, yy, item, 14.5, "#fff", "normal", "start")
         gx = x + w / 2
         s.glow_node(gx, 420, 22, AMBER, AMBER)
@@ -261,8 +278,8 @@ def atelier_2h() -> Path:
     s.background(5)
     s.text(550, 42, "L'atelier en 2 heures", 24, "#fff", "bold")
     blocks = [
-        (10, "Accroche", "7h40 · 36 °C", AMBER),
-        (30, "Méthode", "boucle · 2 temporalités · 5 questions · métiers", SKY),
+        (15, "Accroche", "7h40 · le besoin", AMBER),
+        (25, "Méthode", "boucle · 2 temporalités · 5 questions · métiers", SKY),
         (25, "Patron en direct", "abri · assistant · heatmap", LEAF),
         (15, "Le mois", "4 sprints · 4 jalons", AMBER),
         (30, "À vous", "canevas de transposition en équipe", HOT),
