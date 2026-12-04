@@ -68,6 +68,12 @@ Pourtant, **l'information existe** : modèles météo, qualité de l'air, positi
 **Le besoin :** qu'un usager, à un arrêt de Lomé, sache en un coup d'œil s'il doit **attendre**, **s'abriter** ou **partir**. Et que la ville sache, avec des chiffres, **où** et **quand** agir.
 </div>
 
+## Ce qu'on construit : l'abri bus intelligent
+
+<figure class="photo"><img src="../assets/abri_bus_intelligent.jpg" alt="L'abri bus intelligent à développer"><figcaption>Le mobilier urbain à développer (visuel d'intention, image générée, pas un abri existant). Toit solaire : <em>Énergie</em> · afficheur bus, air, température : <em>Action</em> · boîtiers à persiennes : <em>Capteur</em> · mur végétal : actionneur physique, à comparer à un abri témoin · borne : l'Assistant citoyen.</figcaption></figure>
+
+Chaque élément de l'image est un maillon de la boucle. Pendant le mois, tu n'as pas le matériel : chaque élément a un **jumeau logiciel** (voir plus bas), et l'afficheur devient la page `/ecran`.
+
 ## Ce qu'on a, ce qu'on n'a pas
 
 <div class="grid2" markdown>

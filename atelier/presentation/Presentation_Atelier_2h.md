@@ -1,4 +1,4 @@
-<!-- slide: dark cover -->
+<!-- slide: dark cover photo -->
 <div class="kicker">Atelier 2 heures · Bootcamp de Lomé</div>
 
 # Un projet terrain en 1 mois
@@ -70,6 +70,33 @@ mais **elle n'arrive pas là où la décision se prend.**
 </div>
 
 <div class="case" markdown>**Le principe de Weiser :** la meilleure technologie disparaît. L'usager n'installe rien, il **voit**, **comprend**, **décide**.</div>
+
+---
+
+## Le mobilier urbain à développer : l'abri bus intelligent
+
+<div class="mobilier" markdown>
+<div class="photo-annotee">
+<img src="../assets/abri_bus_intelligent.jpg" alt="L'abri bus intelligent à Lomé : toit solaire, afficheur, capteurs, mur végétal">
+<span class="pin" style="left:57%;top:12%">1</span>
+<span class="pin" style="left:30%;top:28%">2</span>
+<span class="pin" style="left:63%;top:49%">3</span>
+<span class="pin" style="left:74%;top:37%">4</span>
+<span class="pin" style="left:33%;top:54%">5</span>
+<span class="pin" style="left:43%;top:80%">6</span>
+<span class="credit">Visuel d'intention (image générée), pas un abri existant</span>
+</div>
+<div markdown>
+1. **Toit solaire** · *Énergie* : l'abri s'alimente seul
+2. **Afficheur** · *Action* : bus, qualité de l'air, température sous l'abri
+3. **Boîtiers à persiennes** · *Capteur* : PM2.5, température, humidité à 1,5-2 m
+4. **Mur végétal** · actionneur physique, dont l'effet se **prouve** contre un abri témoin
+5. **Borne** · l'**Assistant citoyen**
+6. **Le banc, à l'ombre** · l'usager, au centre de la boucle
+</div>
+</div>
+
+<div class="case" markdown>**C'est l'objet que le mois construit.** En atelier, chaque élément matériel a son **jumeau logiciel** : l'afficheur devient la page `/ecran`, les capteurs deviennent Open-Meteo + le simulateur.</div>
 
 ---
 
@@ -702,7 +729,7 @@ Tout résultat se **régénère** depuis le code du dépôt (`--graine 42` : mê
 
 ---
 
-<!-- slide: dark center -->
+<!-- slide: dark center photo -->
 # Penser l'espace, déployer le réel.
 
 ### Dans un mois, quelque part dans Lomé, quelqu'un décidera mieux grâce à vous.

@@ -20,12 +20,12 @@ Tout ce qu'il faut pour animer l'atelier de lancement, avec la méthode « Pense
 
 | Horaire | Bloc | Slides | Ce que font les étudiants | Sortie attendue |
 |---|---|---|---|---|
-| 0:00-0:15 | **Accroche + le besoin** | 1-6 | réagissent à la scène de 7h40, découvrent ce qu'on a et ce qu'on simule | le problème posé, et « on peut le faire avec nos PC » |
-| 0:15-0:40 | **La méthode** | 7-18 | répondent aux questions-flash | les 6 maillons, les 2 boucles, les 5 questions |
-| 0:40-1:05 | **Le patron en direct** | 19-25 | regardent, puis cassent la démo | « ça marche vraiment, sur un PC, je peux le refaire » |
-| 1:05-1:20 | **Le mois** | 26-33 | découvrent les livrables, posent leurs questions | le calendrier et la grille d'évaluation |
-| 1:20-1:50 | **À vous !** | 34-35 | remplissent le canevas en équipe | un canevas rempli par équipe |
-| 1:50-2:00 | **Flash restitution** | 36-37 | 1 minute par équipe | une phrase-projet validée |
+| 0:00-0:15 | **Accroche + le besoin** | 1-7 | réagissent à la scène de 7h40, découvrent ce qu'on a et ce qu'on simule | le problème posé, et « on peut le faire avec nos PC » |
+| 0:15-0:40 | **La méthode** | 8-19 | répondent aux questions-flash | les 6 maillons, les 2 boucles, les 5 questions |
+| 0:40-1:05 | **Le patron en direct** | 20-26 | regardent, puis cassent la démo | « ça marche vraiment, sur un PC, je peux le refaire » |
+| 1:05-1:20 | **Le mois** | 27-34 | découvrent les livrables, posent leurs questions | le calendrier et la grille d'évaluation |
+| 1:20-1:50 | **À vous !** | 35-36 | remplissent le canevas en équipe | un canevas rempli par équipe |
+| 1:50-2:00 | **Flash restitution** | 37-38 | 1 minute par équipe | une phrase-projet validée |
 
 <div class="callout amber" markdown>
 **Si vous n'aviez qu'une phrase à faire retenir :** « Chaque semaine, quelque chose de **vrai** tourne, ce qui est **simulé** est **dit**, et on le **prouve** vendredi. »
@@ -85,66 +85,67 @@ python spatial/heatmap.py --db backend/lome.db
 
 # 3. Le script, bloc par bloc
 
-## Bloc 1 · Accroche et besoin (0:00-0:15, slides 1-6)
+## Bloc 1 · Accroche et besoin (0:00-0:15, slides 1-7)
 
 **Objectif :** créer une image mentale forte, poser le problème (*l'information existe, mais n'arrive pas là où l'on décide*), puis dire **franchement** avec quoi on va travailler.
 
 1. **Slide 1-2 (2 min).** Présentez le contrat : « Dans 2 h, vous aurez un sujet cadré et vous saurez exactement quoi livrer chaque semaine. »
-2. **Slide 3 (4 min).** Lisez la scène lentement, lumière baissée si possible. Puis demandez :
+2. **Slide 3 (3 min).** Lisez la scène lentement, lumière baissée si possible. Puis demandez :
     > « Levez la main si vous avez déjà attendu un bus sans savoir s'il arrivait. Qu'est-ce qui vous aurait aidé, à ce moment précis ? »
 
     Notez 3 réponses au tableau.
-3. **Slide 4 (3 min).** <span class="off">Allumez le nœud.</span> Montrez l'écran `/ecran` sur le téléphone : « Voilà le même abri, augmenté. » Reliez chaque puce aux réponses notées au tableau.
-4. **Slide 5 · Le besoin (3 min).** Lisez les trois colonnes. Soyez **direct** : « Nous n'avons ni capteurs, ni passerelle, ni bus équipés. Nous avons des PC, Internet et Open-Meteo. C'est suffisant pour construire et prouver **toute** la boucle. » Lisez la mission à voix haute.
-5. **Slide 6 · Maillons remplacés (3 min).** Faites remarquer que **Modèle** et **Trigger** ne changent pas, et que le backend ne voit pas la différence. Insistez sur l'**étiquette** `capteur_virtuel` : « on ne ment jamais sur la source ».
+3. **Slide 4 (2 min).** <span class="off">Allumez le nœud.</span> Montrez l'écran `/ecran` sur le téléphone : « Voilà le même abri, augmenté. » Reliez chaque puce aux réponses notées au tableau.
+4. **Slide 5 · Le mobilier à développer (2 min).** Montrez la photo : « Voilà l'objet que le mois construit. » Parcourez les 6 pastilles et rattachez chacune à un maillon (toit solaire = Énergie, boîtiers = Capteur, afficheur = Action). Précisez que c'est un **visuel d'intention**, pas un abri existant, et qu'en atelier l'afficheur devient `/ecran`.
+5. **Slide 6 · Le besoin (3 min).** Lisez les trois colonnes. Soyez **direct** : « Nous n'avons ni capteurs, ni passerelle, ni bus équipés. Nous avons des PC, Internet et Open-Meteo. C'est suffisant pour construire et prouver **toute** la boucle. » Lisez la mission à voix haute.
+6. **Slide 7 · Maillons remplacés (3 min).** Faites remarquer que **Modèle** et **Trigger** ne changent pas, et que le backend ne voit pas la différence. Insistez sur l'**étiquette** `capteur_virtuel` : « on ne ment jamais sur la source ».
 
 <div class="callout leaf" markdown>**Transition :** « Pour construire ça en un mois, il nous faut une méthode qui fasse travailler ensemble le terrain, le logiciel et le design. »</div>
 
-## Bloc 2 · La méthode (0:15-0:40, slides 7-18)
+## Bloc 2 · La méthode (0:15-0:40, slides 8-19)
 
 **Objectif :** faire comprendre les **6 maillons**, les **2 boucles**, les **5 questions**, toujours **sur les cas**.
 
 | Slide | Durée | Message clé | Question-flash à la salle |
 |---|---|---|---|
-| 8 · Trois cultures | 2 min | il faut les trois à la fois | « Dans votre équipe, qui est quoi ? » |
-| 9 · Simon | 2 min | on juge l'artefact sur son effet dehors | « Quel est l'environnement externe de l'abri ? » |
-| 10 · Boucle terrain | 3 min | 6 maillons, check-list universelle | « Quel maillon oublie-t-on le plus souvent ? » (l'énergie) |
-| 11 · Boucle × 2 cas | 3 min | même ossature ; le gris = absent, pas oublié | « Où est le capteur de l'Assistant ? » (l'usager lui-même !) |
-| 12-13 · Deux boucles | 4 min | la froide calibre la chaude | « Que serait un abri sans boucle froide ? » |
-| 14 · 5 questions | 3 min | le « Où » est une donnée, même pour Open-Meteo | « Open-Meteo voit-il l'ombre de l'abri ? » (non : maille de km) |
-| 15 · Métiers | 2 min | un référent par colonne, 🛰️ remplace ⚡ | — |
-| 16 · Code / LLM | 2 min | le code calcule, le LLM verbalise | « Pourquoi ne pas laisser le LLM calculer l'horaire ? » |
-| 17 · Trigger | 2 min | seuils + hystérésis | lancez `--pm25 45` : l'écran passe à l'orange |
-| 18 · Énergie | 2 min | sur PC, l'énergie = délestages + quotas | « Que perd votre système si le courant coupe 1 h ? » |
+| 9 · Trois cultures | 2 min | il faut les trois à la fois | « Dans votre équipe, qui est quoi ? » |
+| 10 · Simon | 2 min | on juge l'artefact sur son effet dehors | « Quel est l'environnement externe de l'abri ? » |
+| 11 · Boucle terrain | 3 min | 6 maillons, check-list universelle | « Quel maillon oublie-t-on le plus souvent ? » (l'énergie) |
+| 12 · Boucle × 2 cas | 3 min | même ossature ; le gris = absent, pas oublié | « Où est le capteur de l'Assistant ? » (l'usager lui-même !) |
+| 13-14 · Deux boucles | 4 min | la froide calibre la chaude | « Que serait un abri sans boucle froide ? » |
+| 15 · 5 questions | 3 min | le « Où » est une donnée, même pour Open-Meteo | « Open-Meteo voit-il l'ombre de l'abri ? » (non : maille de km) |
+| 16 · Métiers | 2 min | un référent par colonne, 🛰️ remplace ⚡ | — |
+| 17 · Code / LLM | 2 min | le code calcule, le LLM verbalise | « Pourquoi ne pas laisser le LLM calculer l'horaire ? » |
+| 18 · Trigger | 2 min | seuils + hystérésis | lancez `--pm25 45` : l'écran passe à l'orange |
+| 19 · Énergie | 2 min | sur PC, l'énergie = délestages + quotas | « Que perd votre système si le courant coupe 1 h ? » |
 
 <div class="callout amber" markdown>**Gardez le rythme :** 25 minutes, c'est court. Si une question dérive vers la technique pure, notez-la sur un post-it « parking » et répondez-y pendant le bloc 5.</div>
 
-## Bloc 3 · Le patron en direct (0:40-1:05, slides 19-25)
+## Bloc 3 · Le patron en direct (0:40-1:05, slides 20-26)
 
 **Objectif :** prouver que **ça marche sur un simple PC** et que **c'est reproductible**.
 
-1. **Slide 20 · Architecture (3 min).** Montrez le dépôt à l'écran : `simulateur/`, `backend/`, `spatial/`, `tests/`. Montrez les boîtes grises : « le jour où le matériel arrive, on les branche ; rien d'autre ne change. » Puis ouvrez `simulateur/simulateur.py` et montrez les hypothèses **écrites** en haut du fichier.
-2. **Slide 21 · Démo 1, boucle chaude (8 min).**
+1. **Slide 21 · Architecture (3 min).** Montrez le dépôt à l'écran : `simulateur/`, `backend/`, `spatial/`, `tests/`. Montrez les boîtes grises : « le jour où le matériel arrive, on les branche ; rien d'autre ne change. » Puis ouvrez `simulateur/simulateur.py` et montrez les hypothèses **écrites** en haut du fichier.
+2. **Slide 22 · Démo 1, boucle chaude (8 min).**
     - Lancez `python simulateur/simulateur.py --bus 3` : les trames et les bus défilent, l'écran `/ecran` s'allume.
     - <span class="off">Soufflez sur le SDS011</span> Relancez avec `--pm25 45` : vert → orange.
     - <span class="off">Doigt sur le BME280</span> `--plus-chaud 8` : pulsation.
     - `--pluie 8` : les bus ralentissent, l'ETA s'allonge. `GET /abris/ABRI-01/attente` le montre.
     - Coupez le backend (Ctrl+C) 20 s, puis relancez-le : « messages mis en tampon », puis « messages renvoyés ». **C'est le maillon Énergie.**
     - **Invitez un étudiant** à taper la commande lui-même ; un autre ouvre `/driver` sur son téléphone et **devient un bus** (le GPS du navigateur exige HTTPS : préparez un tunnel la veille).
-3. **Slide 22 · Démo 2, Assistant (5 min).** Montrez la réponse **et** le JSON `faits` : « chaque chiffre est traçable ». Sans clé d'API, montrez `pytest -q` (6 tests verts).
-4. **Slide 23 · Démo 3, heatmap (5 min).** Ouvrez `heatmap_lome.html` (générée depuis la base, titrée « capteurs virtuels »), basculez sur la couche « écart aux témoins », posez Q1-Q3.
-5. **Slides 24-25 · Preuve et tests (4 min).** Le simulateur cache **−1,8 °C à 14h** : montrez que la requête SQL le retrouve. Puis le message clé : « on ne prouve pas que le toit rafraîchit, on prouve que la chaîne sait le mesurer ; et on répond à une vraie question avec l'historique Open-Meteo ».
+3. **Slide 23 · Démo 2, Assistant (5 min).** Montrez la réponse **et** le JSON `faits` : « chaque chiffre est traçable ». Sans clé d'API, montrez `pytest -q` (6 tests verts).
+4. **Slide 24 · Démo 3, heatmap (5 min).** Ouvrez `heatmap_lome.html` (générée depuis la base, titrée « capteurs virtuels »), basculez sur la couche « écart aux témoins », posez Q1-Q3.
+5. **Slides 25-26 · Preuve et tests (4 min).** Le simulateur cache **−1,8 °C à 14h** : montrez que la requête SQL le retrouve. Puis le message clé : « on ne prouve pas que le toit rafraîchit, on prouve que la chaîne sait le mesurer ; et on répond à une vraie question avec l'historique Open-Meteo ».
 
-## Bloc 4 · Le mois (1:05-1:20, slides 26-33)
+## Bloc 4 · Le mois (1:05-1:20, slides 27-34)
 
 **Objectif :** que chacun sache **quoi livrer, quand**, et **comment il sera évalué**.
 
-- **Slides 27-28 (5 min).** Les 4 sprints et les 13 livrables. Montrez L5 et L6 **grisés et remplacés** (flux + budget d'appels, capteur virtuel honnête). Distribuez le **guide étudiant** : « Ouvrez la section 0, *Le besoin, en clair*. Tout est là, avec un exemple et un piège par fiche. »
-- **Slide 29 (2 min).** Le rythme de la semaine et la **règle des 48 h**. Le terrain ne disparaît pas : le matin, on va **voir** les vrais arrêts et **parler** aux usagers.
-- **Slide 30 (3 min).** La transposition : faites lire une ligne du tableau à voix haute, en insistant sur la colonne « sans matériel ».
-- **Slides 31-33 (5 min).** Les pièges (le n°7 : faire passer le simulé pour du réel), les règles, la grille. Insistez : **25 points** pour les deux boucles de bout en bout, **20** pour des données honnêtes.
+- **Slides 28-29 (5 min).** Les 4 sprints et les 13 livrables. Montrez L5 et L6 **grisés et remplacés** (flux + budget d'appels, capteur virtuel honnête). Distribuez le **guide étudiant** : « Ouvrez la section 0, *Le besoin, en clair*. Tout est là, avec un exemple et un piège par fiche. »
+- **Slide 30 (2 min).** Le rythme de la semaine et la **règle des 48 h**. Le terrain ne disparaît pas : le matin, on va **voir** les vrais arrêts et **parler** aux usagers.
+- **Slide 31 (3 min).** La transposition : faites lire une ligne du tableau à voix haute, en insistant sur la colonne « sans matériel ».
+- **Slides 32-34 (5 min).** Les pièges (le n°7 : faire passer le simulé pour du réel), les règles, la grille. Insistez : **25 points** pour les deux boucles de bout en bout, **20** pour des données honnêtes.
 
-## Bloc 5 · À vous ! (1:20-1:50, slides 34-35)
+## Bloc 5 · À vous ! (1:20-1:50, slides 35-36)
 
 **Objectif :** chaque équipe remplit son **canevas de transposition**.
 
@@ -162,12 +163,12 @@ python spatial/heatmap.py --db backend/lome.db
 3. « Dans un mois, **quel chiffre** prouvera que ça marche, **comparé à quoi**, et est-il **réel** ou **simulé** ? »
 </div>
 
-## Bloc 6 · Flash restitution (1:50-2:00, slides 36-37)
+## Bloc 6 · Flash restitution (1:50-2:00, slides 37-38)
 
-- **1 minute par équipe**, chronomètre visible. Chaque équipe lit sa **phrase-projet** (slide 36) et dit ce qui sera **réel** et ce qui sera **simulé**.
+- **1 minute par équipe**, chronomètre visible. Chaque équipe lit sa **phrase-projet** (slide 37) et dit ce qui sera **réel** et ce qui sera **simulé**.
 - Vous répondez en **une** phrase : « validé » ou « précisez [le lieu / l'usager / le chiffre] ».
 - Photo de chaque canevas → dans le dépôt de l'équipe (`docs/canevas.jpg`).
-- Slide 37 : clôturez sur l'ambition. « Dans un mois, quelque part dans Lomé, quelqu'un décidera mieux grâce à vous. »
+- Slide 38 : clôturez sur l'ambition. « Dans un mois, quelque part dans Lomé, quelqu'un décidera mieux grâce à vous. »
 
 # 4. Accompagner le mois
 
@@ -208,7 +209,7 @@ python spatial/heatmap.py --db backend/lome.db
 
 | Ressource | Chemin dans le dépôt | Usage |
 |---|---|---|
-| Présentation (37 slides) | `atelier/presentation/Presentation_Atelier_2h.pdf` | projection pendant l'atelier |
+| Présentation (38 slides) | `atelier/presentation/Presentation_Atelier_2h.pdf` | projection pendant l'atelier |
 | Guide étudiant (13 fiches) | `atelier/etudiants/Guide_Etudiant_Livrables.pdf` | à distribuer, référence du mois |
 | Dossier technique | `docs/Dossier_Technique_Abri_Bus.pdf` | le patron complet : théorie, plans, code |
 | Code du patron | `simulateur/`, `backend/`, `spatial/`, `tests/` (<span class="off">`firmware/`</span> pour plus tard) | démo, puis point de départ des équipes |

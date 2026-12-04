@@ -43,3 +43,20 @@ body.slides { font-size: 17pt; line-height: 1.35; }
 .slide .callout { font-size: 14pt; }
 .slide.dark .callout { background: var(--node); border-color: var(--grid); }
 .slide .chain > div { font-size: 12.5pt; padding: .5em .4em; }
+/* Photo du mobilier à développer : fond de couverture et photo annotée */
+.slide.photo { background-image: linear-gradient(100deg, rgba(15,42,61,.96) 0 42%, rgba(15,42,61,.72) 70%, rgba(15,42,61,.45)),
+       url(../assets/abri_bus_intelligent.jpg); background-size: cover; background-position: center; }
+.slide .mobilier { flex: 1; min-height: 0; display: grid; grid-template-columns: 61% 1fr; gap: 7mm; align-items: center; }
+.slide .photo-annotee { position: relative; border-radius: 10px; overflow: hidden; box-shadow: 0 2mm 6mm rgba(15,42,61,.25); }
+.slide .photo-annotee img { max-height: none; width: 100%; }
+.slide .photo-annotee .pin { position: absolute; transform: translate(-50%, -50%); width: 9mm; height: 9mm;
+       border-radius: 50%; background: var(--amber); color: var(--navy); border: 2px solid #fff;
+       font: bold 13pt/8.4mm "Liberation Sans", sans-serif; text-align: center; box-shadow: 0 1mm 2mm rgba(0,0,0,.45); }
+.slide .photo-annotee .credit { position: absolute; right: 0; bottom: 0; background: rgba(15,42,61,.75); color: #dfe8ef;
+       font-size: 8.5pt; padding: .2em .6em; border-radius: 6px 0 0 0; }
+.slide .mobilier ol { font-size: 13pt; padding-left: 0; list-style: none; counter-reset: pin; }
+.slide .mobilier ol li { counter-increment: pin; position: relative; padding-left: 9.5mm; margin: .35em 0; }
+.slide .mobilier ol li::before { content: counter(pin); position: absolute; left: 0; top: .05em; width: 7mm; height: 7mm;
+       border-radius: 50%; background: var(--amber); color: var(--navy); font-weight: bold; font-size: 11pt;
+       line-height: 7mm; text-align: center; }
+.slide.photo.center { background-image: linear-gradient(rgba(15,42,61,.86), rgba(15,42,61,.86)), url(../assets/abri_bus_intelligent.jpg); }
