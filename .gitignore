@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+*.db
+*.db-wal
+*.db-shm
+heatmap_*.html
+heatmap_*.csv
+node_modules/
+tools/.cache/
+data/events_demo.json
